@@ -41,13 +41,24 @@ A aparência deve ser construída a partir de uma combinação de característic
 - Cor e padrão da cauda.
 - Outras marcas distintivas que possam ser acrescentadas (por exemplo, focinho, patas ou peito).
 
-### 3.2 Regras de unicidade e consistência
+### 3.2 Nomes únicos
+
+- Cada gato deve ter um nome único dentro da colónia.
+- Ao criar ou adotar um gato, o jogo deve verificar se o nome pretendido já existe.
+- Se o nome já estiver atribuído, acrescentar um sufixo numérico romano ao novo nome, seguindo a sequência: **Matias**, **Matias II**, **Matias III**, **Matias IV**, e assim sucessivamente.
+- A comparação deve ignorar diferenças entre maiúsculas/minúsculas e espaços acidentais no início ou no fim, para impedir duplicados como “Matias” e “matias”.
+- Se já existir um nome com sufixo, escolher o próximo número romano disponível para essa família de nomes, sem substituir ou renomear os gatos existentes.
+- A atribuição do nome deve ser determinística e persistente. O nome não deve mudar em cada carregamento ou atualização.
+- Se o jogador puder alterar manualmente um nome, a mesma validação de unicidade deve ser aplicada antes de guardar a alteração.
+
+### 3.3 Regras de unicidade e consistência visual
 - A combinação visual atribuída a um gato deve ser única dentro da colónia. Evitar dois gatos com o mesmo ícone/combinação.
 - A identidade visual deve ser atribuída quando o gato é criado/adotado e manter-se estável durante todo o jogo e entre sessões.
 - Não gerar novamente a aparência em cada renderização, atualização ou carregamento.
 - A geração deve procurar combinações ainda não utilizadas; se as combinações disponíveis forem insuficientes, deve variar características adicionais ou expandir o conjunto de padrões.
 - A aparência deve continuar reconhecível em tamanhos pequenos, tanto no mapa como em listas, cartões e painéis.
 - O nome e a aparência são elementos distintos: mudar o nome não altera o aspeto do gato.
+- Guardar o nome atribuído no estado persistente do gato e validar a unicidade também ao carregar/importar saves.
 - Guardar os atributos visuais no estado persistente do gato, para que os saves mantenham a identidade.
 
 ## 4. Necessidades, comportamento e saúde
@@ -212,7 +223,7 @@ Deve ser possível perceber:
 
 ## 11. Guardar e persistir o progresso
 
-- O estado dos gatos, incluindo os atributos visuais únicos, deve ser guardado.
+- O estado dos gatos, incluindo nome único e atributos visuais únicos, deve ser guardado.
 - Guardar o estado e a capacidade das instalações, incluindo ocupação e contador de utilizações das caixas.
 - Guardar a sujidade por quadrícula, moedas, recursos, tarefas e progresso.
 - Ao carregar um save, restaurar o estado sem gerar novas identidades visuais ou duplicar recompensas.
@@ -223,6 +234,7 @@ Deve ser possível perceber:
 Uma implementação só deve ser considerada conforme quando os testes confirmarem que:
 
 1. Dois gatos da mesma colónia não recebem o mesmo ícone/combinação visual e mantêm a aparência após guardar e carregar.
+1a. Dois gatos não podem ter o mesmo nome; ao repetir “Matias”, o segundo deve ser “Matias II”, o terceiro “Matias III” e assim sucessivamente, mantendo os nomes existentes.
 2. Um comedouro básico nunca permite que dois gatos comam simultaneamente.
 3. Um bebedouro básico nunca permite que dois gatos bebam simultaneamente.
 4. Cada refeição concluída atribui exatamente 2 moedas.
