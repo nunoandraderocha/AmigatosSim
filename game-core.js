@@ -11,15 +11,17 @@ const ROMAN=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','X
 const cleanName=s=>String(s||'Gato').trim().replace(/\s+/g,' ');
 function roman(n){if(n<ROMAN.length)return ROMAN[n];let v=n,out='';for(const [a,b] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(v>=a){out+=b;v-=a}return out}
 function uniqueName(wanted,cats,exceptId){
- const base=cleanName(wanted), norm=s=>cleanName(s).toLocaleLowerCase('pt-PT');
- const used=new Set(cats.filter(c=>c.id!==exceptId).map(c=>norm(c.name)));
- if(!used.has(norm(base)))return base;
- const escaped=base.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
- const re=new RegExp('^'+escaped+'(?:\\s+([IVXLCDM]+))?$','i');
+ const base=cleanName(wanted),norm=s=>cleanName(s).toLocaleLowerCase('pt-PT');
+ const suffix=base.match(/^(.*)\\s+([IVXLCDM]+)$/i),family=suffix?cleanName(suffix[1]):base;
+ const escaped=family.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&');
+ const re=new RegExp('^'+escaped+'(?:\\\\s+([IVXLCDM]+))?$','i');
+ const matches=cats.filter(c=>c.id!==exceptId&&re.test(cleanName(c.name)));
+ if(!matches.length)return base;
+ const canonical=(matches.find(c=>!cleanName(c.name).match(re)?.[1])||matches[0]).name.replace(/\\s+[IVXLCDM]+$/i,'');
  let max=1;
- for(const c of cats){if(c.id===exceptId)continue;const m=cleanName(c.name).match(re);if(m)max=Math.max(max,fromRoman(m[1]||''))}
- let n=max+1,candidate=base+' '+roman(n);
- while(used.has(norm(candidate)))candidate=base+' '+roman(++n);
+ for(const c of matches){const m=cleanName(c.name).match(re);if(m)max=Math.max(max,fromRoman(m[1]||''))}
+ let n=max+1,candidate=canonical+' '+roman(n),used=new Set(cats.filter(c=>c.id!==exceptId).map(c=>norm(c.name)));
+ while(used.has(norm(candidate)))candidate=canonical+' '+roman(++n);
  return candidate;
 }
 function fromRoman(s){if(!s)return 1;const map={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};let n=0,p=0;for(const ch of s.toUpperCase().split('').reverse()){let v=map[ch]||0;n+=v<p?-v:v;p=v}return n||1}
