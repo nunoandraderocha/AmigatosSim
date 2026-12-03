@@ -27,6 +27,6 @@ test('limpar uma quadrícula suja paga uma moeda uma única vez',()=>{
 test('gatos sem caixa disponível sujam o chão',()=>{
  const f=state();const c=G.makeCat('a','A',[]);c.bladder=95;c.pos=4;f.residents=[c];G.tick(f,15);assert.equal(f.dirt[4],true);
 });
-test('instalações mantêm capacidade unitária e tarefas persistem até concluir',()=>{
+test('identidade visual permanece única e persistente',()=>{const f=state();const a=G.makeCat('a','A',[]),b=G.makeCat('b','B',[a]);assert.notEqual(a.visual.signature,b.visual.signature);const saved=JSON.parse(JSON.stringify({residents:[a,b]}));assert.equal(saved.residents[0].visual.signature,a.visual.signature)});\ntest('doença pode ser tratada com medicamento',()=>{const f=state();const c=G.makeCat('a','A',[]);c.sick=true;c.health=40;f.residents=[c];assert.equal(G.treat(f,'a').ok,true);assert.equal(c.sick,false);assert.equal(c.health,75);assert.equal(f.meds,1)});\ntest('instalações mantêm capacidade unitária e tarefas persistem até concluir',()=>{
  const f=state();G.build(f,0,'bowl',0);const c=G.makeCat('a','A',[]);c.hunger=90;f.residents=[c];G.tick(f,15);assert.equal(f.installations[0].occupiedBy,'a');assert.equal(c.action,2);
 });
