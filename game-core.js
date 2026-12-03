@@ -23,7 +23,7 @@ function uniqueName(wanted,cats,exceptId){
   }
  }
  if(!matches.length)return base;
- const canonical=(matches.find(x=>x.suffix===1)||matches[0]).cat.name.replace(/\\s+[IVXLCDM]+$/i,'');
+ const rootMatch=matches.find(x=>x.suffix===1);const fallback=matches[0].cat.name;const cut=fallback.lastIndexOf(' ');const canonical=rootMatch?rootMatch.cat.name:(cut>0&&ROMAN.includes(fallback.slice(cut+1).toUpperCase())?fallback.slice(0,cut):fallback);
  let max=1;for(const m of matches)max=Math.max(max,m.suffix);
  let n=max+1,candidate=canonical+' '+roman(n),used=new Set(cats.filter(c=>c.id!==exceptId).map(c=>norm(c.name)));
  while(used.has(norm(candidate)))candidate=canonical+' '+roman(++n);
