@@ -33,7 +33,7 @@ function makeCat(id,name,cats,seed){
 function migrateFree(f){
  f=f||{};f.size=Math.max(3,Number(f.size)||9);
  if(!Array.isArray(f.tiles))f.tiles=Array(f.size*f.size).fill('');
- if(!Array.isArray(f.residents))f.residents=Array.from({length:Number(f.cats)||3},(_,i)=>makeCat('cat-'+(i+1),['Mimi','Tareco','Pipoca'][i%3],[],i));
+ if(!Array.isArray(f.residents)){f.residents=[];for(let i=0;i<(Number(f.cats)||3);i++)f.residents.push(makeCat('cat-'+(i+1),['Mimi','Tareco','Pipoca'][i%3],f.residents,i));}
  f.residents.forEach((c,i)=>{
   c.id=c.id??('cat-'+(i+1));c.name=cleanName(c.name)||'Gato';
   if(!c.visual)c.visual=visualFor(f.residents.filter(x=>x!==c));
