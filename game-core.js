@@ -85,13 +85,16 @@ function tick(f,minutes){
  const steps=Math.max(1,Math.floor(minutes/15));
  for(let step=0;step<steps;step++){
   f.residents.forEach(c=>{
+   if(!Number.isFinite(c.pos))c.pos=0;
    c.hunger=Math.min(100,c.hunger+.85);c.thirst=Math.min(100,c.thirst+1.05);c.bladder=Math.min(100,c.bladder+.65);c.sleep=Math.min(100,c.sleep+.32);
    c.exposure.hunger=c.hunger>75?c.exposure.hunger+1:0;c.exposure.thirst=c.thirst>75?c.exposure.thirst+1:0;c.exposure.sleep=c.sleep>85?c.exposure.sleep+1:0;
    if(c.action>0){c.action--;if(c.action===0)finishAction(f,c);return}
    const needs=[['bowl',c.hunger,48,'eat'],['water',c.thirst,43,'drink'],['litter',c.bladder,45,'litter'],['shelter',c.sleep,48,'sleep']].sort((a,b)=>b[1]-a[1]);
    let choice=needs.find(n=>n[1]>n[2]&&available(f,n[0]));
-   if(choice){const [idx,b]=available(f,choice[0]);if(choice[0]==='bowl'&&f.food<=0)return;if(choice[0]==='litter'&&f.litter<0)return;
-    if(choice[0]==='bowl')f.food--;b.occupiedBy=c.id;c.target=Number(idx);c.pos=Number(idx);c.actionType=choice[3];c.activity=({eat:'A comer',drink:'A beber',litter:'A usar a areia',sleep:'A dormir'})[choice[3]];c.action=choice[3]==='sleep'?5:choice[3]==='drink'?2:3;return;
+   if(choice){const [idx,b]=available(f,choice[0]);const target=Number(idx);
+    if(c.pos!==target){const x=c.pos%f.size,y=Math.floor(c.pos/f.size),tx=target%f.size,ty=Math.floor(target/f.size);if(x!==tx)c.pos+=Math.sign(tx-x);else c.pos+=Math.sign(ty-y)*f.size;c.target=target;c.activity='A caminho';return}
+    if(choice[0]==='bowl'&&f.food<=0)return;if(choice[0]==='litter'&&f.litter<0)return;
+    if(choice[0]==='bowl')f.food--;b.occupiedBy=c.id;c.target=target;c.actionType=choice[3];c.activity=({eat:'A comer',drink:'A beber',litter:'A usar a areia',sleep:'A dormir'})[choice[3]];c.action=choice[3]==='sleep'?5:choice[3]==='drink'?2:3;return;
    }
    if(c.bladder>80&&!available(f,'litter'))soil(f,c);
    c.happiness=Math.max(0,100-(Math.max(0,c.hunger-65)+Math.max(0,c.thirst-65)+Math.max(0,c.bladder-75)+Math.max(0,c.sleep-78))*.7);
