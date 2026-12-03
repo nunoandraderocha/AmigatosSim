@@ -39,7 +39,7 @@ function migrateFree(f){
   if(!c.visual)c.visual=visualFor(f.residents.filter(x=>x!==c));
   for(const [k,v] of Object.entries({hunger:20,thirst:20,bladder:10,sleep:12,happiness:90,health:100,action:0}))if(!Number.isFinite(c[k]))c[k]=v;
   c.exposure=c.exposure||{hunger:0,thirst:0,sleep:0,litter:0};
-  c.sick=!!c.sick;c.target=c.target??null;c.actionType=c.actionType||null;
+  c.sick=!!c.sick;c.target=c.target??null;c.actionType=c.actionType||null;if(!Number.isFinite(c.pos))c.pos=i%(f.size*f.size);
  });
  const used=[];
  f.residents.forEach(c=>{const original=c.name;c.name=uniqueName(original,used);used.push(c)});
@@ -59,6 +59,7 @@ function build(f,i,type,cost){if(f.tiles[i])return {ok:false,error:'Célula ocup
 function maintain(f,i){const b=f.installations[i];if(!b||b.type!=='litter')return {ok:false,error:'Não existe caixa de areia.'};if(b.occupiedBy)return {ok:false,error:'A caixa está ocupada.'};if(b.stock&&!b.dirty&&b.uses===0)return {ok:false,error:'A caixa já está pronta.'};if(f.litter<1)return {ok:false,error:'Não tens areia.'};const t=startTask(f,{kind:'maintain',target:Number(i),duration:4,cost:0,resource:{litter:1}});if(!t.ok)return t;f.litter--;b.maintenance=true;return t}
 function cleanTile(f,i){if(!f.dirt[i])return {ok:false,error:'Esta quadrícula já está limpa.'};const t=startTask(f,{kind:'cleanTile',target:Number(i),duration:2,cost:0});return t}
 function adopt(f,name){const capacity=3+Object.values(f.installations).filter(b=>b.type==='shelter').length*2;if(f.residents.length>=capacity)return {ok:false,error:'Constrói um abrigo para receber mais gatos.'};if(f.money<100)return {ok:false,error:'Moedas insuficientes.'};f.money-=100;const c=makeCat('cat-'+f.nextId++,name||'Gato',f.residents);f.residents.push(c);f.cats=f.residents.length;return {ok:true,cat:c}}
+function treat(f,id){const c=f.residents.find(x=>x.id===id);if(!c||!c.sick)return {ok:false,error:'Este gato não precisa de tratamento.'};if(f.meds<1)return {ok:false,error:'Não tens medicamentos.'};f.meds--;c.sick=false;c.health=Math.max(75,c.health);c.exposure={hunger:0,thirst:0,sleep:0,litter:0};return {ok:true}}
 function rename(f,id,name){const c=f.residents.find(x=>x.id===id);if(!c)return {ok:false,error:'Gato não encontrado.'};c.name=uniqueName(name,f.residents,id);return {ok:true,name:c.name}}
 function finishAction(f,c){
  const b=f.installations[c.target];if(b&&b.occupiedBy===c.id)b.occupiedBy=null;
@@ -92,7 +93,7 @@ function tick(f,minutes){
  }
  f.dirty=f.dirt.filter(Boolean).length;
 }
-const api={migrateFree,uniqueName,makeCat,build,maintain,cleanTile,adopt,rename,tick,available};
+const api={migrateFree,uniqueName,makeCat,build,maintain,cleanTile,adopt,rename,treat,tick,available};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.AmigatosCore=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
