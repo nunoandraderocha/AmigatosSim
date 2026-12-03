@@ -10,7 +10,7 @@ test('nomes repetidos recebem sufixos romanos e comparação ignora caixa/espaç
 });
 test('renomeação não cria duplicados',()=>{const f=state();const a=G.makeCat('a','Lua',[]),b=G.makeCat('b','Mimi',[a]);f.residents=[a,b];assert.equal(G.rename(f,'b',' lua ').name,'Lua II')});
 test('comedouro básico bloqueia concorrência e paga 2 moedas por refeição concluída',()=>{
- const f=state();G.build(f,0,'bowl',0);f.residents=[G.makeCat('a','A',[]),G.makeCat('b','B',[])];f.residents.forEach(c=>{c.hunger=90;c.pos=1});G.tick(f,15);
+ const f=state();G.build(f,0,'bowl',0);f.residents=[G.makeCat('a','A',[]),G.makeCat('b','B',[])];f.residents.forEach(c=>{c.hunger=90;c.pos=1});G.tick(f,15);assert.equal(f.residents[0].pos,0);G.tick(f,15);
  assert.equal(Object.values(f.installations)[0].occupiedBy,'a');assert.equal(f.money,500);
  G.tick(f,45);assert.equal(f.money,502);assert.equal(f.residents[0].hunger<90,true);
 });
@@ -36,3 +36,5 @@ test('instalações mantêm capacidade unitária e tarefas persistem até conclu
 });
 
 test('browser script parses without syntax errors',()=>{const html=fs.readFileSync(require.resolve('../index.html'),'utf8');const script=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(script))});
+
+test('gatos deslocam-se por quadrículas até à instalação',()=>{const f=state();G.build(f,8,'bowl',0);const c=G.makeCat('a','A',[]);c.hunger=90;c.pos=0;f.residents=[c];G.tick(f,15);assert.equal(c.pos,1);assert.equal(c.action,0)});
