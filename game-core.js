@@ -80,7 +80,7 @@ function tick(f,minutes){
    const needs=[['bowl',c.hunger,48,'eat'],['water',c.thirst,43,'drink'],['litter',c.bladder,45,'litter'],['shelter',c.sleep,48,'sleep']].sort((a,b)=>b[1]-a[1]);
    let choice=needs.find(n=>n[1]>n[2]&&available(f,n[0]));
    if(choice){const [idx,b]=available(f,choice[0]);if(choice[0]==='bowl'&&f.food<=0)return;if(choice[0]==='litter'&&f.litter<0)return;
-    if(choice[0]==='bowl')f.food--;b.occupiedBy=c.id;c.target=Number(idx);c.actionType=choice[3];c.activity=({eat:'A comer',drink:'A beber',litter:'A usar a areia',sleep:'A dormir'})[choice[3]];c.action=choice[3]==='sleep'?5:choice[3]==='drink'?2:3;return;
+    if(choice[0]==='bowl')f.food--;b.occupiedBy=c.id;c.target=Number(idx);c.pos=Number(idx);c.actionType=choice[3];c.activity=({eat:'A comer',drink:'A beber',litter:'A usar a areia',sleep:'A dormir'})[choice[3]];c.action=choice[3]==='sleep'?5:choice[3]==='drink'?2:3;return;
    }
    if(c.bladder>80&&!available(f,'litter'))soil(f,c);
    c.happiness=Math.max(0,100-(Math.max(0,c.hunger-65)+Math.max(0,c.thirst-65)+Math.max(0,c.bladder-75)+Math.max(0,c.sleep-78))*.7);
