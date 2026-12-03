@@ -12,18 +12,22 @@ const cleanName=s=>String(s||'Gato').trim().replace(/\s+/g,' ');
 function roman(n){if(n<ROMAN.length)return ROMAN[n];let v=n,out='';for(const [a,b] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(v>=a){out+=b;v-=a}return out}
 function uniqueName(wanted,cats,exceptId){
  const base=cleanName(wanted),norm=s=>cleanName(s).toLocaleLowerCase('pt-PT');
- const split=base.lastIndexOf(' '),tail=split>0?base.slice(split+1).toUpperCase():'';
- const family=ROMAN.includes(tail)?base.slice(0,split):base;
+ const words=base.split(' '),last=words[words.length-1];
+ const family=words.length>1&&ROMAN.includes(last.toUpperCase())?words.slice(0,-1).join(' '):base;
  const matches=[];
- for(const c of cats){if(c.id===exceptId)continue;const n=cleanName(c.name);
-  if(norm(n)===norm(family)){matches.push({cat:c,suffix:1});continue}
-  if(n.toLocaleLowerCase('pt-PT').startsWith(norm(family)+' ')){
+ for(const c of cats){
+  if(c.id===exceptId)continue;
+  const n=cleanName(c.name),lower=n.toLocaleLowerCase('pt-PT'),root=family.toLocaleLowerCase('pt-PT');
+  if(lower===root){matches.push({cat:c,suffix:1});continue}
+  if(lower.startsWith(root+' ')){
    const suffix=n.slice(family.length).trim().toUpperCase();
-   if(/^[IVXLCDM]+$/.test(suffix))matches.push({cat:c,suffix:fromRoman(suffix)});
+   if(ROMAN.includes(suffix))matches.push({cat:c,suffix:fromRoman(suffix)});
   }
  }
  if(!matches.length)return base;
- const rootMatch=matches.find(x=>x.suffix===1);const fallback=matches[0].cat.name;const cut=fallback.lastIndexOf(' ');const canonical=rootMatch?rootMatch.cat.name:(cut>0&&ROMAN.includes(fallback.slice(cut+1).toUpperCase())?fallback.slice(0,cut):fallback);
+ const root=matches.find(x=>x.suffix===1),first=matches[0].cat.name;
+ const firstWords=first.split(' '),firstLast=firstWords[firstWords.length-1];
+ const canonical=root?root.cat.name:(firstWords.length>1&&ROMAN.includes(firstLast.toUpperCase())?firstWords.slice(0,-1).join(' '):first);
  let max=1;for(const m of matches)max=Math.max(max,m.suffix);
  let n=max+1,candidate=canonical+' '+roman(n),used=new Set(cats.filter(c=>c.id!==exceptId).map(c=>norm(c.name)));
  while(used.has(norm(candidate)))candidate=canonical+' '+roman(++n);
