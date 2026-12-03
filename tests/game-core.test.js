@@ -6,7 +6,7 @@ const vm = require('node:vm');
 function state(){return G.migrateFree({size:3,tiles:Array(9).fill(''),residents:[],money:500,food:10,litter:10,meds:2})}
 test('nomes repetidos recebem sufixos romanos e comparação ignora caixa/espaços',()=>{
  const f=state();for(const n of ['Matias','matias',' Matias ','MATIAS']){const c=G.makeCat('x'+f.residents.length,n,f.residents);f.residents.push(c)}
- assert.deepEqual(f.residents.map(c=>c.name),['Matias','matias II','Matias III','MATIAS IV']);
+ assert.deepEqual(f.residents.map(c=>c.name),['Matias','Matias II','Matias III','Matias IV']);
 });
 test('renomeação não cria duplicados',()=>{const f=state();const a=G.makeCat('a','Lua',[]),b=G.makeCat('b','Mimi',[a]);f.residents=[a,b];assert.equal(G.rename(f,'b',' lua ').name,'Lua II')});
 test('comedouro básico bloqueia concorrência e paga 2 moedas por refeição concluída',()=>{
