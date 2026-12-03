@@ -35,4 +35,4 @@ test('instalações mantêm capacidade unitária e tarefas persistem até conclu
  const f=state();G.build(f,0,'bowl',0);const c=G.makeCat('a','A',[]);c.hunger=90;f.residents=[c];G.tick(f,15);assert.equal(f.installations[0].occupiedBy,'a');assert.equal(c.action,3);
 });
 
-test('browser script parses without syntax errors',()=>{const html=fs.readFileSync(require.resolve('../index.html'),'utf8');const script=html.match(/<script>([\\s\\S]*?)<\\/script>/)[1];assert.doesNotThrow(()=>new vm.Script(script))});
+test('browser script parses without syntax errors',()=>{const html=fs.readFileSync(require.resolve('../index.html'),'utf8');const script=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(script))});
