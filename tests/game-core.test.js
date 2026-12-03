@@ -1,6 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const G = require('../game-core.js');
+const fs = require('node:fs');
+const vm = require('node:vm');
 function state(){return G.migrateFree({size:3,tiles:Array(9).fill(''),residents:[],money:500,food:10,litter:10,meds:2})}
 test('nomes repetidos recebem sufixos romanos e comparação ignora caixa/espaços',()=>{
  const f=state();for(const n of ['Matias','matias',' Matias ','MATIAS']){const c=G.makeCat('x'+f.residents.length,n,f.residents);f.residents.push(c)}
@@ -32,3 +34,5 @@ test('doença pode ser tratada com medicamento',()=>{const f=state();const c=G.m
 test('instalações mantêm capacidade unitária e tarefas persistem até concluir',()=>{
  const f=state();G.build(f,0,'bowl',0);const c=G.makeCat('a','A',[]);c.hunger=90;f.residents=[c];G.tick(f,15);assert.equal(f.installations[0].occupiedBy,'a');assert.equal(c.action,3);
 });
+
+test('browser script parses without syntax errors',()=>{const html=fs.readFileSync(require.resolve('../index.html'),'utf8');const script=html.match(/<script>([\\s\\S]*?)<\\/script>/)[1];assert.doesNotThrow(()=>new vm.Script(script))});
