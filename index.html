@@ -101,14 +101,6 @@ function freeLog(t){freeEvents.unshift('Dia '+S.free.day+' · '+t);freeEvents=fr
 function tileXY(i){return {x:i%S.free.size,y:Math.floor(i/S.free.size)}}
 function nearestTile(from,type){let f=S.free,targets=f.tiles.map((t,i)=>t===type&&(!f.installations[i]||(!f.installations[i].dirty&&!f.installations[i].occupiedBy&&(type!=='litter'||f.installations[i].stock)))?i:-1).filter(i=>i>=0);if(!targets.length)return -1;let p=tileXY(from);targets.sort((a,b)=>{let A=tileXY(a),B=tileXY(b);return Math.abs(A.x-p.x)+Math.abs(A.y-p.y)-Math.abs(B.x-p.x)-Math.abs(B.y-p.y)});return targets[0]}
 function nextStep(from,to){if(to<0||from===to)return from;let a=tileXY(from),b=tileXY(to),x=a.x,y=a.y;if(x!==b.x)x+=Math.sign(b.x-x);else if(y!==b.y)y+=Math.sign(b.y-y);return y*S.free.size+x}
-function simulateCat(c){let f=S.free;if(c.action>0){c.action--;if(c.action===0){const prev=c.actionType;AmigatosCore.tick(f,15);if(prev==='eat')freeLog(c.name+' terminou de comer. +2 moedas.');if(prev==='drink')freeLog(c.name+' bebeu água. +2 moedas.');if(prev==='litter')freeLog(c.name+' usou a caixa de areia.');}return}
- const needs=[['bowl',c.hunger,48],['water',c.thirst,43],['litter',c.bladder,45],['shelter',c.sleep,48]].sort((a,b)=>b[1]-a[1]);
- let choice=needs.find(n=>n[1]>n[2]&&nearestTile(c.pos,n[0])>=0);
- if(choice){c.target=nearestTile(c.pos,choice[0]);if(c.pos!==c.target){c.pos=nextStep(c.pos,c.target);c.activity='A caminho de '+BUILDINGS[choice[0]].name.toLowerCase();return}
-  const inst=f.installations[c.target];if(choice[0]==='bowl'&&f.food<=0){c.target=null;c.activity='Sem comida';return}
-  if(choice[0]==='bowl')f.food--;inst.occupiedBy=c.id;c.actionType=choice[0]==='bowl'?'eat':choice[0]==='water'?'drink':choice[0]==='litter'?'litter':'sleep';c.activity=({eat:'A comer',drink:'A beber',litter:'A usar a areia',sleep:'A dormir'})[c.actionType];c.action=c.actionType==='sleep'?5:c.actionType==='drink'?2:3;return}
- c.target=null;c.activity='A passear';
-}
 function simulationTick(){if(simPaused||mode!=='free'||document.hidden)return;let f=S.free;simMinutes+=15*simSpeed;if(simMinutes>=24*60){simMinutes=0;f.day++;f.money+=100;freeLog('Começou um novo dia. Recebeste 100 moedas de apoio.')}
  // Needs, illness and tasks advance once per simulation interval.
  AmigatosCore.tick(f,15*simSpeed);
@@ -128,7 +120,8 @@ function expandLand(){let f=S.free;if(f.money<250)return notify('Precisas de 250
 function adoptCat(){let r=AmigatosCore.adopt(S.free,CAT_NAMES[S.free.residents.length%CAT_NAMES.length]);if(!r.ok)return notify(r.error);freeLog('Acolheste '+r.cat.name+'. Bem-vindo à família!');renderFree();save()}
 function buyFree(k,c){let f=S.free;if(f.money<c)return notify('Moedas insuficientes.');f.money-=c;if(k==='food')f.food+=10;if(k==='litter')f.litter+=10;if(k==='meds')f.meds=(f.meds||0)+3;renderFree();save()}
 function treatCatIndex(i){const c=S.free.residents[i];if(c)treatCat(c.id)}
-function treatCat(id){const r=AmigatosCore.treat(S.free,id);if(!r.ok)return notify(r.error);freeLog('Tratamento concluído.');renderFree();save()}\nfunction cleanFreeLitter(){let f=S.free;let ids=Object.entries(f.installations).filter(([i,b])=>b.type==='litter'&&(b.dirty||b.uses>0||!b.stock));if(!ids.length)return notify('Não há caixas que precisem de manutenção.');let done=0;ids.forEach(([i])=>{let r=AmigatosCore.maintain(f,i);if(r.ok)done++});if(!done)return notify('Não foi possível iniciar manutenção.');freeLog('Iniciada manutenção de '+done+' caixa(s).');renderFree();save()}
+function treatCat(id){const r=AmigatosCore.treat(S.free,id);if(!r.ok)return notify(r.error);freeLog('Tratamento concluído.');renderFree();save()}
+function cleanFreeLitter(){let f=S.free;let ids=Object.entries(f.installations).filter(([i,b])=>b.type==='litter'&&(b.dirty||b.uses>0||!b.stock));if(!ids.length)return notify('Não há caixas que precisem de manutenção.');let done=0;ids.forEach(([i])=>{let r=AmigatosCore.maintain(f,i);if(r.ok)done++});if(!done)return notify('Não foi possível iniciar manutenção.');freeLog('Iniciada manutenção de '+done+' caixa(s).');renderFree();save()}
 function freeNextDay(){let f=S.free;f.day++;f.money+=100;freeLog('Recebeste 100 moedas de apoio.');renderFree();save()}
 document.querySelector('[data-build="clean"]')||(()=>{const b=document.createElement('button');b.className='small';b.dataset.build='clean';b.textContent='🧽 Limpar chão';$('buildTools').insertBefore(b,$('buildTools').children[4]);b.onclick=()=>{build='clean';document.querySelectorAll('[data-build]').forEach(x=>x.classList.toggle('active',x===b));$('freeHint').textContent='Toca numa quadrícula suja para iniciar a limpeza.'}})();
 initResidents();renderFree();ensureSimulation();
