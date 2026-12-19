@@ -27,8 +27,8 @@ function ensure(cat,index=0){
 }
 function record(cat,type,text,day=1){ensure(cat);const id=cat.identity,key=String(type);if(id.milestones.includes(key))return false;
  id.milestones.push(key);id.history.push({day:Math.max(1,Number(day)||1),type:key,text:String(text),atAgeDays:id.ageDays});if(id.history.length>30)id.history.shift();return true}
-function advance(cat,days=1){ensure(cat);const id=cat.identity,old=id.lifeStage;id.ageDays+=Math.max(0,Number(days)||0);id.lifeStage=stage(id.ageDays);
- if(old!==id.lifeStage)record(cat,'life-stage-'+id.lifeStage,'Entrou numa nova etapa da vida: '+id.lifeStage+'.',Math.floor(id.ageDays))}
+function advance(cat,days=1,day=1){ensure(cat);const id=cat.identity,old=id.lifeStage;id.ageDays+=Math.max(0,Number(days)||0);id.lifeStage=stage(id.ageDays);
+ if(old!==id.lifeStage)record(cat,'life-stage-'+id.lifeStage,'Entrou numa nova etapa da vida: '+id.lifeStage+'.',Math.max(1,Number(day)||1))}
 function bond(cat,amount=1){ensure(cat);cat.identity.bondLevel=Math.min(100,cat.identity.bondLevel+Math.max(0,Number(amount)||0))}
 function profile(cat){ensure(cat);const i=cat.identity;return {ageDays:i.ageDays,ageText:Math.floor(i.ageDays/30)+' meses',lifeStage:i.lifeStage,personality:i.personality,traits:i.traits,likes:i.likes,dislikes:i.dislikes,origin:i.origin,history:[...i.history],bondLevel:i.bondLevel}}
 const api={ensure,record,advance,bond,profile,stage};
