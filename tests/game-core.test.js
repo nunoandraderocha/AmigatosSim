@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const G = require('../game-core.js');
+const Save = require('../save-core.js');
 const fs = require('node:fs');
 const vm = require('node:vm');
 function state(){return G.migrateFree({size:3,tiles:Array(9).fill(''),residents:[],money:500,food:10,litter:10,meds:2})}
@@ -51,4 +52,36 @@ test('legacy saves receive missing defaults without losing campaign or free-mode
  assert.equal(free.litter,2);
  assert.equal(free.meds,1);
  assert.equal(free.size,3);
+});
+
+test('save migration versions old campaign saves and preserves progress',()=>{
+ const defaults={schemaVersion:Save.CURRENT_VERSION,money:300,food:12,litter:9,meds:2,dirty:0,level:1,unlocked:1,day:1,dayDone:0,started:false,cats:[],log:['welcome'],free:{size:9,tiles:Array(81).fill(''),residents:[],money:300,food:12,litter:9,meds:2}};
+ const legacy={money:125,food:5,level:2,unlocked:2,day:3,dayDone:1,started:true,cats:[{name:'Tareco'}],log:['dia anterior'],free:{size:3,tiles:Array(9).fill(''),residents:[],money:77,food:4,litter:2,meds:1}};
+ const migrated=Save.migrate(legacy,defaults,G.migrateFree,3);
+ assert.equal(migrated.schemaVersion,3);
+ assert.equal(migrated.money,125);
+ assert.equal(migrated.level,2);
+ assert.equal(migrated.unlocked,2);
+ assert.equal(migrated.day,3);
+ assert.equal(migrated.dayDone,1);
+ assert.equal(migrated.started,true);
+ assert.equal(migrated.cats[0].name,'Tareco');
+ assert.deepEqual(migrated.log,['dia anterior']);
+ assert.equal(migrated.free.money,77);
+ assert.equal(migrated.free.food,4);
+ assert.equal(migrated.free.litter,2);
+ assert.equal(migrated.free.meds,1);
+ assert.equal(migrated.free.size,3);
+ assert.equal(defaults.schemaVersion,3);
+});
+test('save migration fills missing fields and clamps invalid campaign progression',()=>{
+ const defaults={schemaVersion:3,money:300,food:12,litter:9,meds:2,dirty:0,level:1,unlocked:1,day:1,dayDone:0,started:false,cats:[],log:['welcome'],free:{size:9,tiles:Array(81).fill(''),residents:[],money:300,food:12,litter:9,meds:2}};
+ const migrated=Save.migrate({level:99,unlocked:0,day:-4,free:{}},defaults,G.migrateFree,3);
+ assert.equal(migrated.schemaVersion,3);
+ assert.equal(migrated.level,3);
+ assert.equal(migrated.unlocked,3);
+ assert.equal(migrated.day,1);
+ assert.deepEqual(migrated.log,['welcome']);
+ assert.equal(migrated.free.size,9);
+ assert.equal(migrated.free.tiles.length,81);
 });
