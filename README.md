@@ -76,7 +76,8 @@ O jogo é atualmente uma aplicação web simples, implementada em HTML, CSS e Ja
 
 - **Executar localmente:** abrir `index.html` num browser.
 - **Publicação:** GitHub Pages.
-- **Persistência atual:** `localStorage` do browser/dispositivo; o progresso não é sincronizado entre dispositivos.
+- **Persistência:** `localStorage` do browser/dispositivo; o progresso não é sincronizado entre dispositivos.
+- **Compatibilidade:** os saves existentes são migrados automaticamente para o schema 3, preservando a campanha e o modo livre.
 
 ## Documentação para desenvolvimento com IA
 
