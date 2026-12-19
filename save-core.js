@@ -1,7 +1,7 @@
 /* Versioned save migration for AmigatosSim (browser + Node). */
 (function(root){
 'use strict';
-const CURRENT_VERSION=3;
+const CURRENT_VERSION=4;
 function clone(value){return JSON.parse(JSON.stringify(value));}
 function numberOr(value,fallback){return Number.isFinite(value)?value:fallback;}
 function migrate(raw,defaults,migrateFree,levelCount){
