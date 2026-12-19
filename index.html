@@ -41,6 +41,7 @@
 </main>
 <div id="modalHost"></div>
 <script src="game-core.js"></script>
+<script src="save-core.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const LEVELS=[
@@ -52,9 +53,9 @@ const CAT_NAMES=['Mimi','Tareco','Pipoca','Bigodes','Amora','Farrusco','Nina','S
 const FACES=['🐈','🐈‍⬛','🐱','😺','😸','🐾'];
 let S=load()||fresh();
 let mode='campaign',build='bowl',toastTimer;
-function fresh(){return {money:300,food:12,litter:9,meds:2,dirty:0,level:1,unlocked:1,day:1,dayDone:0,started:false,cats:[],log:['A associação abriu as portas. Bem-vindo!'],free:{money:300,food:12,litter:9,meds:2,dirty:0,day:1,cats:3,size:9,tiles:Array(81).fill(''),selected:'bowl',hunger:20,thirst:20,clean:85}}}
-function load(){try{return JSON.parse(localStorage.getItem('amigatos-save-v2'))}catch(e){return null}}
-function save(){try{localStorage.setItem('amigatos-save-v2',JSON.stringify(S))}catch(e){}}
+function fresh(){return {schemaVersion:AmigatosSave.CURRENT_VERSION,money:300,food:12,litter:9,meds:2,dirty:0,level:1,unlocked:1,day:1,dayDone:0,started:false,cats:[],log:['A associação abriu as portas. Bem-vindo!'],free:{money:300,food:12,litter:9,meds:2,dirty:0,day:1,cats:3,size:9,tiles:Array(81).fill(''),selected:'bowl',hunger:20,thirst:20,clean:85}}}
+function load(){try{const raw=JSON.parse(localStorage.getItem('amigatos-save-v2'));return raw?AmigatosSave.migrate(raw,fresh(),AmigatosCore.migrateFree,LEVELS.length):null}catch(e){return null}}
+function save(){try{S.schemaVersion=AmigatosSave.CURRENT_VERSION;localStorage.setItem('amigatos-save-v2',JSON.stringify(S))}catch(e){}}
 function say(t){S.log.unshift(new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})+' · '+t);S.log=S.log.slice(0,35);$('log').innerHTML=S.log.map(x=>'<div>'+esc(x)+'</div>').join('');save()}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function notify(t){let n=document.createElement('div');n.className='toast';n.textContent=t;document.body.appendChild(n);clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.remove(),2200)}
