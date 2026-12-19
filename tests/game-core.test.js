@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const G = require('../game-core.js');
 const Save = require('../save-core.js');
+const Identity = require('../cat-identity.js');
 const fs = require('node:fs');
 const vm = require('node:vm');
 function state(){return G.migrateFree({size:3,tiles:Array(9).fill(''),residents:[],money:500,food:10,litter:10,meds:2})}
@@ -84,4 +85,33 @@ test('save migration fills missing fields and clamps invalid campaign progressio
  assert.deepEqual(migrated.log,['welcome']);
  assert.equal(migrated.free.size,9);
  assert.equal(migrated.free.tiles.length,81);
+});
+
+test('identidade dos gatos é estável e inclui personalidade, preferências e origem',()=>{
+ const cat={id:'cat-unique-42',name:'Pipoca'};
+ Identity.ensure(cat);
+ const first=JSON.stringify(cat.identity);
+ Identity.ensure(cat);
+ assert.equal(JSON.stringify(cat.identity),first);
+ assert.ok(cat.identity.personality);
+ assert.ok(cat.identity.likes.length>0);
+ assert.ok(cat.identity.dislikes.length>0);
+ assert.ok(cat.identity.origin);
+});
+test('história regista acontecimentos uma única vez e mantém o laço com a equipa',()=>{
+ const cat={id:'story-cat',name:'Amora'};
+ assert.equal(Identity.record(cat,'arrival','Chegou à associação.',1),true);
+ assert.equal(Identity.record(cat,'arrival','Chegou novamente.',2),false);
+ Identity.bond(cat,12);
+ const profile=Identity.profile(cat);
+ assert.equal(profile.history.length,1);
+ assert.equal(profile.history[0].text,'Chegou à associação.');
+ assert.equal(profile.bondLevel,12);
+});
+test('idade evolui e atualiza etapa de vida',()=>{
+ const cat={id:'age-cat',name:'Tareco',identity:{ageDays:179}};
+ Identity.ensure(cat);
+ Identity.advance(cat,2);
+ assert.equal(cat.identity.lifeStage,'Jovem');
+ assert.ok(cat.identity.history.some(e=>e.type==='life-stage-Jovem'));
 });
