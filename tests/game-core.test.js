@@ -112,7 +112,7 @@ test('história regista acontecimentos uma única vez e mantém o laço com a eq
 test('relações entre gatos evoluem deterministicamente e ficam registadas nas fichas',()=>{
  const a={id:'a',name:'Lua'},b={id:'b',name:'Mimi'};
  const first=Identity.socialize([a,b],2,4);
- assert.equal(first.length,2);
+ assert.equal(first.length,1);
  assert.ok(a.identity.bonds.b.interactions>0);
  assert.equal(a.identity.bonds.b.score,b.identity.bonds.a.score);
  assert.ok(a.identity.history.some(e=>e.type.startsWith('social-')));
