@@ -108,6 +108,25 @@ test('história regista acontecimentos uma única vez e mantém o laço com a eq
  assert.equal(profile.history[0].text,'Chegou à associação.');
  assert.equal(profile.bondLevel,12);
 });
+
+test('relações entre gatos evoluem deterministicamente e ficam registadas nas fichas',()=>{
+ const a={id:'a',name:'Lua'},b={id:'b',name:'Mimi'};
+ const first=Identity.socialize([a,b],2,4);
+ assert.equal(first.length,2);
+ assert.ok(a.identity.bonds.b.interactions>0);
+ assert.equal(a.identity.bonds.b.score,b.identity.bonds.a.score);
+ assert.ok(a.identity.history.some(e=>e.type.startsWith('social-')));
+ const before=a.identity.bonds.b.score;
+ Identity.socialize([a,b],2,4);
+ assert.equal(a.identity.bonds.b.score,before);
+});
+test('perfil apresenta relações identificadas pelo nome do outro gato',()=>{
+ const a={id:'a',name:'Lua'},b={id:'b',name:'Mimi'};
+ Identity.socialize([a,b],1,1);
+ const p=Identity.profile(a,[a,b]);
+ assert.equal(p.relationships[0].name,'Mimi');
+});
+
 test('idade evolui e atualiza etapa de vida',()=>{
  const cat={id:'age-cat',name:'Tareco',identity:{ageDays:179}};
  Identity.ensure(cat);
