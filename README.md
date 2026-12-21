@@ -76,8 +76,14 @@ O jogo é atualmente uma aplicação web simples, implementada em HTML, CSS e Ja
 
 - **Executar localmente:** abrir `index.html` num browser.
 - **Publicação:** GitHub Pages.
-- **Persistência atual:** `localStorage` do browser/dispositivo; o progresso não é sincronizado entre dispositivos.
+- **Persistência:** `localStorage` do browser/dispositivo; o progresso não é sincronizado entre dispositivos.
+- **Compatibilidade:** os saves existentes são migrados automaticamente para o schema 4, preservando a campanha e o modo livre.
 
 ## Documentação para desenvolvimento com IA
 
 O ficheiro [`AI_CONTEXT.md`](./AI_CONTEXT.md) reúne o contexto do projeto, as mecânicas existentes, os requisitos de design e as orientações para futuras sessões de desenvolvimento assistido por IA.
+
+
+## Identidade e história dos gatos
+
+Cada gato tem uma ficha persistente com idade, etapa de vida, personalidade, traços, gostos, coisas de que não gosta, origem, ligação à equipa e histórico de acontecimentos. A idade avança com os dias simulados. Ações de cuidado e acontecimentos importantes podem acrescentar memórias à história individual. As fichas estão disponíveis ao selecionar os cartões dos residentes, tanto na Campanha como no Modo livre. O modelo está em `cat-identity.js` e os saves anteriores recebem estes campos por migração gradual.

@@ -20,7 +20,8 @@ O modo livre é uma parte central do conceito e deve evoluir para uma simulaçã
 - Branch principal: `main`
 - Implementação atual: aplicação web sem framework, em HTML, CSS e JavaScript.
 - Ponto de entrada atual: `index.html` (estrutura, estilos e lógica estão concentrados neste ficheiro).
-- Persistência atual: `localStorage` no browser, chave `amigatos-save-v2`.
+- Persistência: `localStorage` no browser, chave `amigatos-save-v2`.
+- Schema atual do save: `4`, com migração centralizada em `save-core.js`; saves antigos são migrados sem alterar a chave de armazenamento.
 - Não há atualmente backend nem sincronização de progresso entre dispositivos.
 
 Antes de refatorar ou alterar a estrutura, inspecionar o código atual e preservar a compatibilidade com os dados guardados sempre que possível. Evitar introduzir dependências ou ferramentas de build sem uma razão clara.
@@ -115,7 +116,20 @@ A implementação pode evoluir, mas o modelo deve suportar estados individuais. 
 
 Os nomes e a estrutura concretos devem seguir as convenções do código existente. Este modelo serve para evitar que a mecânica fique limitada a contadores globais.
 
-## 6. Princípios de implementação
+## 6. Identidade e história dos gatos
+
+- `cat-identity.js` define a identidade persistente e determinística de cada gato: idade em dias, etapa de vida, personalidade, traços, gostos, aversões, origem, laço com a equipa e histórico limitado a 30 acontecimentos.
+- `ensure` acrescenta defaults aos gatos antigos sem apagar dados; `record` evita repetir marcos; `advance` faz evoluir a idade e regista mudanças de etapa; `bond` atualiza a ligação à equipa.
+- A Campanha e o Modo livre mostram a ficha individual ao selecionar o cartão do gato. Cuidados, acolhimento, tratamentos e passagem dos dias alimentam a narrativa.
+
+## 7. Persistência e migrações
+
+- `save-core.js` contém a migração pura do estado global da campanha e do modo livre.
+- `game-core.js` continua responsável pela normalização/migração do estado interno do modo livre.
+- A chave `amigatos-save-v2` mantém-se para compatibilidade; o campo `schemaVersion` identifica a versão do formato.
+- Ao acrescentar campos, definir defaults e testes de migração antes de usar esses campos na interface.
+
+## 8. Princípios de implementação
 
 - Inspecionar o código antes de alterar; não assumir que requisitos documentados já estão implementados.
 - Distinguir claramente funcionalidades existentes, comportamento provisório e trabalho futuro.
@@ -127,7 +141,7 @@ Os nomes e a estrutura concretos devem seguir as convenções do código existen
 - Evitar duplicar entidades: instalações e caixas devem ter identificadores estáveis e estado próprio.
 - Não afirmar que uma funcionalidade está concluída sem a implementar e testar.
 
-## 7. Próximos focos sugeridos
+## 9. Próximos focos sugeridos
 
 1. Evoluir as caixas de areia do contador global para entidades individuais com estado.
 2. Implementar a interação contextual ao clicar numa caixa (estado, tipo de areia, abastecimento e manutenção).
