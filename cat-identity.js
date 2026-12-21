@@ -39,7 +39,9 @@ function socialize(cats,day=1,step=0){
   const key=String(b.id),reverse=String(a.id),ai=a.identity,bi=b.identity;
   ai.bonds[key]=ai.bonds[key]&&typeof ai.bonds[key]==='object'?ai.bonds[key]:{score:0,interactions:0};
   bi.bonds[reverse]=bi.bonds[reverse]&&typeof bi.bonds[reverse]==='object'?bi.bonds[reverse]:{score:0,interactions:0};
-  const seed=hash([a.id,b.id,day,step].join('|')),friendly=(seed%10)<7;
+  const interactionKey=String(day)+'-'+String(step);if(ai.bonds[key].lastInteractionKey===interactionKey)continue;
+  ai.bonds[key].lastInteractionKey=interactionKey;bi.bonds[reverse].lastInteractionKey=interactionKey;
+  const seed=hash([a.id,b.id,day,step].sort().join('|')),friendly=(seed%10)<7;
   const delta=friendly?2:-1;
   ai.bonds[key].score=Math.max(-20,Math.min(100,(Number(ai.bonds[key].score)||0)+delta));
   bi.bonds[reverse].score=Math.max(-20,Math.min(100,(Number(bi.bonds[reverse].score)||0)+delta));
